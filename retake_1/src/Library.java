@@ -17,7 +17,27 @@ public class Library {
         System.out.println("Книга \"" + book.getTitle() + "\" добавлена");
     }
 
+    public void addBook(String title, String author, String isbn, boolean isAvailable, int year){
+        Book totime=new Book(title, author, isbn, isAvailable, year);
+        books.add(totime);
+        System.out.println("Книга \"" + totime.getTitle() + "\" добавлена");
+    }
+
+
     public void addMember(Member member) {
+        members.add(member);
+        System.out.println("Зарегистрирован: " + member.getName());
+    }
+
+    public void addMember(String name, int id, String phone, String role) {
+        Member member;
+        if(role.equals("Читатель")){
+            member=new Reader(name, id, phone);
+        } else if (role.equals("Персонал")) {
+            member=new Staff(name,id, phone);
+        }else {
+            member=new Member(name, id, phone);
+        }
         members.add(member);
         System.out.println("Зарегистрирован: " + member.getName());
     }
@@ -35,9 +55,9 @@ public class Library {
         return null;
     }
 
-    public void sortBooksByAuthor() {
-        books.sort(Comparator.comparing(Book::getAuthor));
-        System.out.println("\n--- Книги отсортированы по автору ---");
+    public void searchBookByAuthor() {
+
+
     }
 
     public void showAvailableBooks() {

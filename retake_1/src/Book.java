@@ -41,18 +41,31 @@ public class Book {
     }
 
 
+    public boolean equals(Book B) {
+        int a1=hashCode();
+        int a2=B.hashCode();
+        if(a1==a2){
+            return true;
+        }else {
+            return false;
+        }
+    }
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Book book = (Book) o;
-        return Objects.equals(isbn, book.isbn);
-    }
+        if (o == null || this.getClass() != o.getClass()) return false;
 
+        Book book = (Book) o;
+
+        if (this.isbn == null) {
+            return book.isbn == null;
+        } else {
+            return this.isbn.equals(book.isbn);
+        }
+    }
 
     public int hashCode() {
         return Objects.hash(isbn);
     }
-
 
     public String toString() {
         return "Book{" + "title='" + title + '\'' + ", author='" + author + '\'' + ", isbn='" + isbn + '\'' + '}';
