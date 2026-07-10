@@ -4,7 +4,9 @@ public class Reader extends Member {
     private ArrayList<Book> borrowedBooks = new ArrayList<>();
 
     public Reader(String name, int id, String phone) {
-        super(name, id, phone);
+        this.name = name;
+        this.id = id;
+        this.phone = phone;
         this.role = "Читатель";
     }
 
@@ -18,6 +20,30 @@ public class Reader extends Member {
         }
     }
 
+    public void displayInfo() {
+        System.out.println(role + ": " + name + " (ID: " + id + ", тел: " + phone + ")");
+    }
+
+
+
+
+    public String getName() { return name; }
+    public int getId() { return id; }
+    public String getPhone() { return phone; }
+
+    public void setName(String name) { this.name = name; }
+    public void setPhone(String phone) { this.phone = phone; }
+
+
+    @Override
+    public String toString() {
+        return "Member{" + "name='" + name + '\'' + ", id=" + id + ", role='" + role + '\'' + '}';
+    }
+
+
+
+
+
     public void displayBorrowedBooks() {
         System.out.println("Книги на руках у " + name + " :");
         if (borrowedBooks.isEmpty()) {
@@ -28,4 +54,6 @@ public class Reader extends Member {
             System.out.println("- " + book.getTitle());
         }
     }
+
+
 }

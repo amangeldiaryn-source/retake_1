@@ -33,10 +33,8 @@ public class Library {
         Member member;
         if(role.equals("Читатель")){
             member=new Reader(name, id, phone);
-        } else if (role.equals("Персонал")) {
-            member=new Staff(name,id, phone);
-        }else {
-            member=new Member(name, id, phone);
+        } else {
+            member=new Staff(name,id, phone,role);
         }
         members.add(member);
         System.out.println("Зарегистрирован: " + member.getName());
@@ -55,9 +53,9 @@ public class Library {
         return null;
     }
 
-    public void searchBookByAuthor() {
-
-
+    public void sortBooksByAuthor() {
+        books.sort(Comparator.comparing(Book::getAuthor));
+        System.out.println("\n--- Книги отсортированы по автору ---");
     }
 
     public void showAvailableBooks() {
@@ -84,5 +82,13 @@ public class Library {
         for (Member member : members) {
             member.displayInfo();
         }
+    }
+
+    public ArrayList<Member> getMembers(){
+        return members;
+    }
+
+    public ArrayList<Book> getBooks(){
+        return books;
     }
 }
