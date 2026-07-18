@@ -1,19 +1,29 @@
 package com.example;
 
+import java.net.HttpURLConnection;
 import java.util.Scanner;
-//Слишком часто Рик, члишком часто. Это очень много, признаю работал с ии, но без него никак. Во первых Idea почему то не работает с базой данных, а потом нужно было настрайвать Студио код. Потом оказываеться у меня в джава почему то(??? Как и почему?) 8 версия, хотя у меня есть 21 версия джавы. А еще настройки, обновление, создание таблиц и так далее. Потом Пришлось взять макет по DBconnection7, и соноваясь на нем создовать свой код
+
+//import org.springframework.boot.Banner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+//import org.springframework.context.ConfigurableApplicationContext;
+//import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URI;
+
+@SpringBootApplication
 public class Main {
     private static Library library;
     private static Scanner scanner;
+    private static String[] savedArgs;
 
     public static void main(String[] args) {
         library = new Library("Нарынская библиотека");
         scanner = new Scanner(System.in);
-        initializeDemoData();
-        displayMenu();
 
         boolean running = true;
         while (running) {
+            displayMenu();
             int choice = getIntInput("Выберите опцию: ");
 
             switch (choice) {
@@ -50,6 +60,9 @@ public class Main {
                 case 11:
                     compareBooks();
                     break;
+                case 12:
+                    startRestApi();
+                    break;
                 case 0:
                     System.out.println("До свидания!");
                     running = false;
@@ -74,32 +87,15 @@ public class Main {
         System.out.println("9. Показать книги читателя");
         System.out.println("10. Управление расписанием сотрудника");
         System.out.println("11. Сравнить две книги");
+        System.out.println("12. ЗАПУСТИТЬ REST API ВЕБ-СЕРВИС (JSON) <-- ");
         System.out.println("0. Выход");
         System.out.println("========================================");
     }
 
-    private static void initializeDemoData() {
-        library.addBook(new Book("Война и мир", "Лев Толстой", "йоу-наруто", true, 1860));
-        library.addBook(new Book("Преступление и наказание", "Федор Достоевский", "Узмаки", true, 1752));
-        library.addBook(new Book("Абай жолы", "Мұһтар Әуезов", "рэпчик мой не тот", false, 1967));
-        library.addBook(new Book("Біржан сал мен Сара", "Народный, шежіре", "но мне всеж", true, -1));
-
-        Reader r1 = new Reader("Арын Амангелді", 1001, "+7-999-123-4567");
-        Reader r2 = new Reader("Уалихан Ибадула", 1002, "+7-999-234-5678");
-        Staff s1 = new Staff("Ерлан Алтаев", 2001, "+7-999-345-6789", "Библиотекарь");
-        Staff s2 = new Staff("Бағлан Амангелді", 2002, "+7-999-456-7890", "Администратор");
-
-        library.addMember(r1);
-        library.addMember(r2);
-        library.addMember(s1);
-        library.addMember(s2);
-
-        System.out.println("Демонстрационные данные загружены.\n");
-    }
+    
 
     private static void addBook() {
         System.out.println("\n--- Добавление книги ---");
-        scanner.nextLine();
 
         System.out.print("Введите название: ");
         String title = scanner.nextLine();
@@ -110,33 +106,29 @@ public class Main {
         System.out.print("Введите ISBN: ");
         String isbn = scanner.nextLine();
 
-        System.out.print("Введите год издания: ");
-        int year = getIntInput("");
+        int year = getIntInput("Введите год издания: ");
 
-        System.out.print("Книга доступна? (true/false): ");
-        boolean available = scanner.nextBoolean();
+        boolean available = getBooleanInput("Книга доступна? (true/false): ");
 
         library.addBook(title, author, isbn, available, year);
     }
 
     private static void addMember() {
         System.out.println("\n--- Регистрация пользователя ---");
-        scanner.nextLine();
 
         System.out.print("Введите имя: ");
         String name = scanner.nextLine();
 
-        System.out.print("Введите ID: ");
-        int id = getIntInput("");
+        int id = getIntInput("Введите ID: ");
 
         System.out.print("Введите телефон: ");
         String phone = scanner.nextLine();
 
-        System.out.print("Введите роль (Читатель/Библиотекарь/Администратор): ");
+        System.out.print("Введите роль (Reader/Librarian/Administrator): ");
         String role = scanner.nextLine();
 
         Member member;
-        if (role.equalsIgnoreCase("Читатель")) {
+        if (role.equalsIgnoreCase("Reader")) {
             member = new Reader(name, id, phone);
         } else {
             member = new Staff(name, id, phone, role);
@@ -148,7 +140,6 @@ public class Main {
 
     private static void findBookByTitle() {
         System.out.println("\n--- Поиск книги ---");
-        scanner.nextLine();
         System.out.print("Введите название книги: ");
         String title = scanner.nextLine();
 
@@ -168,14 +159,12 @@ public class Main {
 
     private static void takeBook() {
         System.out.println("\n--- Взятие книги ---");
-        scanner.nextLine();
 
-        System.out.print("Введите ID читателя: ");
-        int readerId = getIntInput("");
+        int readerId = getIntInput("Введите ID читателя: ");
 
         Reader reader = null;
         for (Member member : library.getMembers()) {
-            if (member.getId() == readerId && member instanceof Reader) {
+            if (member.getId() == readerId && member.getRole().equals("Reader")) {
                 reader = (Reader) member;
                 break;
             }
@@ -200,8 +189,7 @@ public class Main {
 
     private static void displayBorrowedBooks() {
         System.out.println("\n--- Книги читателя ---");
-        System.out.print("Введите ID читателя: ");
-        int readerId = getIntInput("");
+        int readerId = getIntInput("Введите ID читателя: ");
 
         Reader reader = null;
         for (Member member : library.getMembers()) {
@@ -220,8 +208,7 @@ public class Main {
 
     private static void staffScheduleMenu() {
         System.out.println("\n--- Управление расписанием сотрудника ---");
-        System.out.print("Введите ID сотрудника: ");
-        int staffId = getIntInput("");
+        int staffId = getIntInput("Введите ID сотрудника: ");
 
         Staff staff = null;
         for (Member member : library.getMembers()) {
@@ -271,7 +258,6 @@ public class Main {
 
     private static void compareBooks() {
         System.out.println("\n--- Сравнение книг ---");
-        scanner.nextLine();
 
         System.out.print("Введите ISBN первой книги: ");
         String isbn1 = scanner.nextLine();
@@ -295,7 +281,7 @@ public class Main {
 
     private static Book findBookByIsbn(String isbn) {
         for (Book book : library.getBooks()) {
-            if (book.toString().contains(isbn)) {
+            if (book.getIsbn().equalsIgnoreCase(isbn)) {
                 return book;
             }
         }
@@ -306,10 +292,10 @@ public class Main {
         while (true) {
             try {
                 System.out.print(prompt);
-                return scanner.nextInt();
-            } catch (Exception e) {
+                String input = scanner.nextLine();
+                return Integer.parseInt(input.trim());
+            } catch (NumberFormatException e) {
                 System.out.println("Пожалуйста, введите целое число.");
-                scanner.nextLine();
             }
         }
     }
@@ -318,11 +304,57 @@ public class Main {
         while (true) {
             try {
                 System.out.print(prompt);
-                return scanner.nextDouble();
-            } catch (Exception e) {
-                System.out.println("Пожалуйста, введите число.");
-                scanner.nextLine();
+                String input = scanner.nextLine();
+                return Double.parseDouble(input.trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Пожалуйста, введите число (например, 9.0).");
             }
         }
     }
+
+    private static boolean getBooleanInput(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim().toLowerCase();
+            if (input.equals("true")) return true;
+            if (input.equals("false")) return false;
+            System.out.println("Пожалуйста, введите 'true' или 'false'.");
+        }
+    }
+
+
+    private static void startRestApi() {
+    System.out.println("\n[REST API] Инициализация веб-сервиса...");
+    try {
+        Thread apiThread = new Thread(() -> {
+            String[] argsToPass = (savedArgs != null) ? savedArgs : new String[0];
+            SpringApplication.run(Main.class, argsToPass);
+        });
+        apiThread.setDaemon(true);
+        apiThread.start();
+        
+        // Ждем запуска
+        Thread.sleep(5000);
+        
+        // Проверяем через health-эндпоинт
+        try {
+            URL url = URI.create("http://localhost:8080/api/health").toURL();
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(2000);
+            
+            if (conn.getResponseCode() == 200) {
+                System.out.println("✅ REST API работает!");
+                System.out.println("📚 http://localhost:8080/api/books");
+                System.out.println("👤 http://localhost:8080/api/members");
+            }
+        } catch (Exception e) {
+            System.out.println("⏳ Сервер запускается, проверьте через минуту:");
+            System.out.println("📚 http://localhost:8080/api/books");
+        }
+        
+    } catch (Exception e) {
+        System.err.println("❌ Ошибка: " + e.getMessage());
+    }
+}
 }

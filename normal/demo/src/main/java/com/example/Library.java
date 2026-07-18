@@ -1,16 +1,15 @@
 package com.example;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 
 public class Library {
     private String name;
-    private ArrayList<Book> books;
-    private ArrayList<Member> members;
+    private static ArrayList<Book> books=Book.getbooks();
+    private static ArrayList<Member> members=Member.getMembers();
 
     public Library(String name) {
         this.name = name;
-        this.books = new ArrayList<>();
-        this.members = new ArrayList<>();
     }
 
     public void addBook(Book book) {
@@ -18,32 +17,28 @@ public class Library {
         System.out.println("Книга \"" + book.getTitle() + "\" добавлена");
         addBookToDatabase(book);
     }
-    //просто добавляешь книги ну и конечно же добавляешь их в ДБ там просто по дефолту создается таблица с названием книги и в ней уже все данные о книге
-    public void addBook(String title, String author, String isbn, boolean isAvailable, int year){
-        Book totime=new Book(title, author, isbn, isAvailable, year);
+
+    public void addBook(String title, String author, String isbn, boolean isAvailable, int year) {
+        Book totime = new Book(title, author, isbn, isAvailable, year);
         books.add(totime);
         System.out.println("Книга \"" + totime.getTitle() + "\" добавлена");
         addBookToDatabase(totime);
     }
 
-    //Добавление книг к ДБ
     public void addBookToDatabase(Book book) {
         book.addBookToDatabase();
     }
 
-
-
-    //просто добавляешь members
     public void addMember(Member member) {
         members.add(member);
         System.out.println("Зарегистрирован: " + member.getName());
         addMembertoDB(member);
     }
 
-    //Добавление уникальных таблиц и базовых у members
-
     public void addMembertoDB(Member member) {
-        member.addMemberToDB();
+        if (member != null) {
+            member.addMemberToDB();
+        }
     }
 
     public void adduniqlist(Member member, Book book) {
@@ -58,26 +53,19 @@ public class Library {
         }
     }
 
-
-
-    public void addMember(String name, int id, String phone, String role) {
-        Member member;
-        if(role.equals("Читатель")){
-            member=new Reader(name, id, phone);
-        } else {
-            member=new Staff(name,id, phone,role);
-        }
-        members.add(member);
-        System.out.println("Зарегистрирован: " + member.getName());
+    public void removeMember(Member member) {
+        members.remove(member);
+        System.out.println("Удален: " + member.getName());
     }
 
     public boolean isSameBook(Book book1, Book book2) {
         return book1.equals(book2);
     }
 
+
     public Book findBookByTitle(String title) {
         for (Book book : books) {
-            if (book.getTitle().equalsIgnoreCase(title)) {
+            if (book.getTitle() != null && book.getTitle().equalsIgnoreCase(title)) {
                 return book;
             }
         }
@@ -85,7 +73,7 @@ public class Library {
     }
 
     public void sortBooksByAuthor() {
-        books.sort(Comparator.comparing(Book::getAuthor));
+        books.sort(Comparator.comparing(Book::getAuthor, Comparator.nullsLast(Comparator.naturalOrder())));
         System.out.println("\n--- Книги отсортированы по автору ---");
     }
 
@@ -113,11 +101,34 @@ public class Library {
         }
     }
 
-    public ArrayList<Member> getMembers(){
+    public ArrayList<Member> getMembers() {
+        if(members.equals(Member.getMembers())){
+            return members;
+        } else {
+            members = Member.getMembers();
+            
+        }
         return members;
     }
 
-    public ArrayList<Book> getBooks(){
+    public ArrayList<Book> getBooks() {
+        if(books.equals(Book.getbooks())){
+            return books;
+        } else {
+            books = Book.getbooks();
+            
+        }
         return books;
+    }
+
+
+    //New method to find a member by ID
+    public Member findMemberById(int id) {
+        for (Member member : members) {
+            if (member.getId() == id) {
+                return member;
+            }
+        }
+        return null;
     }
 }

@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Objects;
 
 public class Book {
@@ -28,11 +29,12 @@ public class Book {
         this.isAvailable = false;
         this.year = -9999;
     }
+
     public void addBookToDatabase() {
         String sql = "INSERT INTO books (title, author, isbn, is_available, year) VALUES (?, ?, ?, ?, ?)";
         
         try (Connection conn = DatabaseConnection.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, title);
             pstmt.setString(2, author);
             pstmt.setString(3, isbn);
@@ -40,37 +42,34 @@ public class Book {
             pstmt.setInt(5, year);
             
             pstmt.executeUpdate();
-            System.out.println("DB обьявляеть: Книга '" + title + "' успешно сохранена в базу данных!");
+            System.out.println("DB объявляет: Книга '" + title + "' успешно сохранена в базу данных!");
             
         } catch (SQLException e) {
-            System.err.println("DB обьявляеть: Не удалось сохранить книгу в БД.");
+            System.err.println("DB объявляет: Не удалось сохранить книгу в БД.");
             e.printStackTrace();
         }
     }
 
-
-
-    
-
-    public static void printallbooks(){
-        String sql = "SELECT title, author, is_available, year FROM books";
-        System.out.println("DB обьявляеть: Все книги в базе данных:");
+    public static void printallbooks() {
+        // Улучшено: теперь запрашивается и isbn
+        String sql = "SELECT title, author, isbn, is_available, year FROM books";
+        System.out.println("DB объявляет: Все книги в базе данных:");
         try (Connection conn = DatabaseConnection.getConnection();  
-                PreparedStatement pstmt = conn.prepareStatement(sql);
-                ResultSet rs = pstmt.executeQuery()) {
-                while (rs.next()) {
-                    String title = rs.getString("title");
-                    String author = rs.getString("author");
-                    boolean isAvailable = rs.getBoolean("is_available");
-                    int year = rs.getInt("year");
-                    System.out.println("Title: " + title + ", Author: " + author + ", Available: " + isAvailable + ", Year: " + year);
-                }
-            } catch (SQLException e) {
-                System.err.println("DB обьявляеть: Ошибка при получении всех книг из базы данных.");
-                e.printStackTrace();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                String title = rs.getString("title");
+                String author = rs.getString("author");
+                String isbn = rs.getString("isbn");
+                boolean isAvailable = rs.getBoolean("is_available");
+                int year = rs.getInt("year");
+                System.out.println("Title: " + title + ", Author: " + author + ", ISBN: " + isbn + ", Available: " + isAvailable + ", Year: " + year);
             }
-        
-
+        } catch (SQLException e) {
+            System.err.println("DB объявляет: Ошибка при получении всех книг из базы данных.");
+            e.printStackTrace();
+        }
     }
 
     public String getTitle() { return title; }
@@ -88,36 +87,46 @@ public class Book {
     }
 
     public void displayInfo() {
-        System.out.println(title + " - " + author + " (" + year + ") " + (isAvailable ? "Свободна" : "Занята"));
+        System.out.println(title + " - " + author + " (" + year + ") [" + isbn + "] " + (isAvailable ? "Свободна" : "Занята"));
     }
 
+    public static ArrayList<Book> getbooks() {
+        ArrayList<Book> books = new ArrayList<>();
+        String query = "SELECT title, author, isbn, is_available, year FROM books";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query);
+             ResultSet resultSet = stmt.executeQuery()) {
 
-    public boolean equals(Book B) {
-        int a1=hashCode();
-        int a2=B.hashCode();
-        if(a1==a2){
-            return true;
-        }else {
-            return false;
+            while (resultSet.next()) {
+                String title = resultSet.getString("title");
+                String author = resultSet.getString("author");
+                String isbn = resultSet.getString("isbn");
+                boolean isAvailable = resultSet.getBoolean("is_available");
+                int year = resultSet.getInt("year");
+                Book book = new Book(title, author, isbn, isAvailable, year);
+                books.add(book);
+            }
+        } catch (SQLException e) {
+            System.err.println("DB объявляет: Ошибка при получении всех книг из базы данных.");
+            e.printStackTrace();
         }
+        return books;
     }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
-
         Book book = (Book) o;
-
-        if (this.isbn == null) {
-            return book.isbn == null;
-        } else {
-            return this.isbn.equals(book.isbn);
-        }
+        return Objects.equals(this.isbn, book.isbn);
     }
 
+    @Override
     public int hashCode() {
         return Objects.hash(isbn);
     }
 
+    @Override
     public String toString() {
         return "Book{" + "title='" + title + '\'' + ", author='" + author + '\'' + ", isbn='" + isbn + '\'' + '}';
     }
